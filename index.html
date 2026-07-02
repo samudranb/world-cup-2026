@@ -47,7 +47,7 @@
   .teams{font-weight:700;font-size:1.02rem}
   .vs{color:var(--muted);font-weight:500;padding:0 .3rem}
   .score{color:var(--pitch-deep);font-variant-numeric:tabular-nums}
-  .win{color:var(--ink)}
+  .win{color:var(--ink);font-weight:800}
   .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem .9rem;font-size:.8rem;color:var(--muted)}
   .meta .venue::before{content:"\1F4CD  "}
   .time-cell{text-align:right;white-space:nowrap}
@@ -55,7 +55,16 @@
   .time-et{font-size:.7rem;color:var(--muted)}
   .final-badge{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
     background:var(--ink);color:var(--chalk);padding:.15rem .45rem;border-radius:5px}
-  .pens{font-size:.72rem;color:var(--muted);font-weight:600;display:block;margin-top:.15rem}
+  .aet{font-size:.7rem;color:var(--muted);font-weight:600;white-space:nowrap}
+  .pens{grid-column:1/-1;font-size:.75rem;color:var(--pitch-deep);font-weight:700;margin-top:.1rem}
+  .scorers{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.15rem 1rem;
+    margin-top:.15rem;padding-top:.5rem;border-top:1px dashed var(--line);font-size:.78rem;color:var(--muted)}
+  .scorers .side2{text-align:right}
+  .scorers .side:empty{display:none}
+  .goal{display:block;line-height:1.55}
+  .goal .mm{color:var(--pitch-deep);font-weight:700;font-variant-numeric:tabular-nums}
+  .goal .mk{color:var(--today);font-weight:600}
+  .meta .ht{font-variant-numeric:tabular-nums}
   footer{max-width:720px;margin:2.5rem auto 0;padding:1.4rem 1.25rem 0;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
   footer a{color:var(--pitch-deep)}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -79,6 +88,7 @@
 
 <footer>
   <p><strong>How this stays current:</strong> the page pulls live fixtures and results each time it's opened, from the public-domain <a href="https://github.com/openfootball/worldcup.json" target="_blank" rel="noopener">openfootball</a> dataset. No daily editing needed — whenever you or a friend opens the link, it shows the latest available data. Results there are updated by volunteers and can lag a few hours after a match ends.</p>
+  <p class="credit" style="margin-top:.6rem">Data &amp; results by <strong>openfootball</strong> — the free, public-domain football database by <a href="https://github.com/openfootball" target="_blank" rel="noopener">Gerald Bauer &amp; contributors</a>. Source: <a href="https://github.com/openfootball/worldcup.json" target="_blank" rel="noopener">github.com/openfootball/worldcup.json</a> (released to the public domain). Goal scorers, penalties &amp; own goals are shown when the source lists them; the dataset has no card or substitution data. This page adds only formatting and timezone conversion.</p>
   <p style="margin-top:.6rem" id="dataNote"></p>
 </footer>
 
@@ -144,8 +154,30 @@ function load(){
   tryNext();
 }
 
-function teamSpan(name,my,other,played){
-  var won=played&&my>other; return '<span class="'+(won?'win':'')+'">'+name+'</span>';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function teamSpan(name,won){ return '<span class="'+(won?'win':'')+'">'+esc(name)+'</span>'; }
+// Resolve the on-field result: extra time (et) supersedes the 90-min score (ft); a shootout (p) decides the winner.
+function result(s){
+  if(!s||!s.ft||s.ft.length!==2) return null;
+  var ft=s.ft, et=(s.et&&s.et.length===2)?s.et:null, p=(s.p&&s.p.length===2)?s.p:null, main=et||ft, w=0;
+  if(p){ w=p[0]>p[1]?1:(p[1]>p[0]?2:0); }
+  else { w=main[0]>main[1]?1:(main[1]>main[0]?2:0); }
+  return {a:main[0], b:main[1], winner:w, aet:!!(et||p), pens:p, ht:(s.ht&&s.ht.length===2)?s.ht:null};
+}
+function fmtMin(m){ m=String(m==null?'':m); return m?'<span class="mm">'+esc(m)+"'</span> ":''; }
+function goalList(arr){
+  if(!arr||!arr.length) return '';
+  var out=[];
+  for(var i=0;i<arr.length;i++){
+    var g=arr[i], mk=(g.penalty?' <span class="mk">(pen)</span>':'')+(g.owngoal?' <span class="mk">(o.g.)</span>':'');
+    out.push('<span class="goal">'+fmtMin(g.minute)+esc(g.name)+mk+'</span>');
+  }
+  return out.join('');
+}
+function scorersHtml(mt){
+  var g1=mt.goals1, g2=mt.goals2;
+  if((!g1||!g1.length)&&(!g2||!g2.length)) return '';
+  return '<div class="scorers"><div class="side side1">'+goalList(g1)+'</div><div class="side side2">'+goalList(g2)+'</div></div>';
 }
 
 function render(matches){
@@ -180,22 +212,29 @@ function render(matches){
 
     for(var mi=0; mi<byDate[dateKey].length; mi++){
       var mt=byDate[dateKey][mi].mt, inst=byDate[dateKey][mi].inst;
-      var ft=mt.score&&mt.score.ft, played=ft&&ft.length===2;
-      var pens=mt.score&&mt.score.p;
+      var R=result(mt.score), played=!!R;
       var ptTime=fmt(inst,"America/Los_Angeles"), etTime=fmt(inst,"America/New_York");
-      var teamsHtml;
+      var teamsHtml, pensLine='';
       if(played){
-        teamsHtml='<span class="teams">'+teamSpan(mt.team1,ft[0],ft[1],true)+
-          ' <span class="score">'+ft[0]+'–'+ft[1]+'</span> '+teamSpan(mt.team2,ft[1],ft[0],true)+
-          (pens?'<span class="pens">'+mt.team1+' '+pens[0]+'–'+pens[1]+' '+mt.team2+' on penalties</span>':'')+'</span>';
+        teamsHtml='<span class="teams">'+teamSpan(mt.team1,R.winner===1)+
+          ' <span class="score">'+R.a+'–'+R.b+'</span> '+teamSpan(mt.team2,R.winner===2)+
+          (R.aet?' <span class="aet">(a.e.t.)</span>':'')+'</span>';
+        if(R.pens){
+          var pw=R.pens[0]>R.pens[1]?mt.team1:mt.team2, hi=Math.max(R.pens[0],R.pens[1]), lo=Math.min(R.pens[0],R.pens[1]);
+          pensLine='<div class="pens">'+esc(pw)+' win '+hi+'–'+lo+' on penalties</div>';
+        }
       }else{
-        teamsHtml='<span class="teams">'+mt.team1+'<span class="vs">vs</span>'+mt.team2+'</span>';
+        teamsHtml='<span class="teams">'+esc(mt.team1)+'<span class="vs">vs</span>'+esc(mt.team2)+'</span>';
       }
+      var metaBits='';
+      if(mt.ground) metaBits+='<span class="venue">'+esc(mt.ground)+'</span>';
+      if(played&&R.ht) metaBits+='<span class="ht">HT '+R.ht[0]+'–'+R.ht[1]+'</span>';
       var card=document.createElement("div"); card.className="match";
       card.innerHTML=teamsHtml+
         '<div class="time-cell">'+(played?'<span class="final-badge">Final</span>'
           :'<div class="time-pt">'+ptTime+'</div><div class="time-et">'+etTime+' ET</div>')+'</div>'+
-        '<div class="meta">'+(mt.ground?'<span class="venue">'+mt.ground+'</span>':'')+'</div>';
+        pensLine+scorersHtml(mt)+
+        '<div class="meta">'+metaBits+'</div>';
       sec.appendChild(card);
     }
     root.appendChild(sec);
