@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup 2026 — Today's Matches (Pacific Time)</title>
+<style>
+  :root {
+    --ink:#0c1f1a; --paper:#f3efe4; --pitch:#1e6f4c; --pitch-deep:#144d35;
+    --line:#d8d0bd; --chalk:#fbfaf5; --gold:#d9a441; --today:#e8742c; --muted:#6f6a5c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4;padding:0 0 4rem}
+  header{background:var(--pitch);color:var(--chalk);padding:2.2rem 1.25rem 1.6rem;
+    background-image:repeating-linear-gradient(90deg,transparent 0 64px,rgba(255,255,255,.035) 64px 128px);
+    border-bottom:3px solid var(--gold)}
+  .wrap{max-width:720px;margin:0 auto}
+  .eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:.4rem}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.7rem,6vw,2.6rem);font-weight:800;line-height:1.02;letter-spacing:-.01em}
+  .sub{margin-top:.55rem;font-size:.9rem;color:rgba(251,250,245,.82)}
+  .tz-note{margin-top:.9rem;display:inline-block;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.15);
+    padding:.3rem .7rem;border-radius:999px;font-size:.76rem;letter-spacing:.04em}
+  .controls{max-width:720px;margin:1.1rem auto 0;padding:0 1.25rem}
+  .jump{width:100%;border:none;cursor:pointer;background:var(--ink);color:var(--chalk);
+    font-weight:700;font-size:.9rem;letter-spacing:.03em;padding:.8rem;border-radius:10px}
+  .jump:active{transform:translateY(1px)}
+  .jump:focus-visible{outline:3px solid var(--today);outline-offset:2px}
+  .jump:disabled{opacity:.6;cursor:default}
+  main{max-width:720px;margin:1.6rem auto 0;padding:0 1.25rem}
+  .status{padding:2rem 0;text-align:center;color:var(--muted);font-size:.95rem}
+  .day{margin-bottom:1.9rem;scroll-margin-top:1rem}
+  .day-head{display:flex;align-items:baseline;gap:.6rem;border-bottom:2px solid var(--ink);padding-bottom:.35rem;margin-bottom:.8rem}
+  .day-date{font-family:Georgia,serif;font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+  .day-weekday{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+  .day-tag{margin-left:auto;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--pitch-deep);background:rgba(30,111,76,.12);padding:.2rem .55rem;border-radius:6px;white-space:nowrap}
+  .day.is-today .day-head{border-bottom-color:var(--today)}
+  .day.is-today .day-date{color:var(--today)}
+  .today-pill{display:inline-block;background:var(--today);color:#fff;font-size:.62rem;font-weight:800;
+    letter-spacing:.12em;text-transform:uppercase;padding:.18rem .5rem;border-radius:5px;vertical-align:middle}
+  .day.is-past{opacity:.82}
+  .match{background:var(--chalk);border:1px solid var(--line);border-radius:12px;padding:.85rem .95rem;margin-bottom:.6rem;
+    display:grid;grid-template-columns:1fr auto;gap:.4rem .8rem;align-items:center}
+  .day.is-today .match{border-color:rgba(232,116,44,.45);box-shadow:0 2px 0 rgba(232,116,44,.12)}
+  .teams{font-weight:700;font-size:1.02rem}
+  .vs{color:var(--muted);font-weight:500;padding:0 .3rem}
+  .score{color:var(--pitch-deep);font-variant-numeric:tabular-nums}
+  .win{color:var(--ink)}
+  .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem .9rem;font-size:.8rem;color:var(--muted)}
+  .meta .venue::before{content:"\1F4CD  "}
+  .time-cell{text-align:right;white-space:nowrap}
+  .time-pt{font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
+  .time-et{font-size:.7rem;color:var(--muted)}
+  .final-badge{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    background:var(--ink);color:var(--chalk);padding:.15rem .45rem;border-radius:5px}
+  .pens{font-size:.72rem;color:var(--muted);font-weight:600;display:block;margin-top:.15rem}
+  footer{max-width:720px;margin:2.5rem auto 0;padding:1.4rem 1.25rem 0;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+  footer a{color:var(--pitch-deep)}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Canada &middot; Mexico &middot; USA</div>
+    <h1>World Cup 2026 — Today's Matches</h1>
+    <div class="sub">Day-by-day fixtures for the crew. Times shown in Pacific.</div>
+    <div class="tz-note" id="tzNote">Loading live schedule…</div>
+  </div>
+</header>
+
+<div class="controls">
+  <button class="jump" id="jumpBtn" disabled>Loading…</button>
+</div>
+
+<main id="schedule"><div class="status">Fetching the latest fixtures and results…</div></main>
+
+<footer>
+  <p><strong>How this stays current:</strong> the page pulls live fixtures and results each time it's opened, from the public-domain <a href="https://github.com/openfootball/worldcup.json" target="_blank" rel="noopener">openfootball</a> dataset. No daily editing needed — whenever you or a friend opens the link, it shows the latest available data. Results there are updated by volunteers and can lag a few hours after a match ends.</p>
+  <p style="margin-top:.6rem" id="dataNote"></p>
+</footer>
+
+<script>
+var SOURCES = [
+  "https://raw.githubusercontent.com/openfootball/worldcup.json/master/2026/worldcup.json"
+];
+var SNAPSHOT = {"name":"World Cup 2026","matches":[{"round":"Matchday 1","date":"2026-06-11","time":"13:00 UTC-6","team1":"Mexico","team2":"South Africa","ground":"Mexico City","group":"Group A","score":{"ft":[2,0]}},{"round":"Matchday 1","date":"2026-06-11","time":"20:00 UTC-6","team1":"South Korea","team2":"Czech Republic","ground":"Guadalajara (Zapopan)","group":"Group A","score":{"ft":[2,1]}},{"round":"Matchday 8","date":"2026-06-18","time":"12:00 UTC-4","team1":"Czech Republic","team2":"South Africa","ground":"Atlanta","group":"Group A","score":{"ft":[1,1]}},{"round":"Matchday 8","date":"2026-06-18","time":"19:00 UTC-6","team1":"Mexico","team2":"South Korea","ground":"Guadalajara (Zapopan)","group":"Group A","score":{"ft":[1,0]}},{"round":"Matchday 14","date":"2026-06-24","time":"19:00 UTC-6","team1":"Czech Republic","team2":"Mexico","ground":"Mexico City","group":"Group A","score":{"ft":[0,3]}},{"round":"Matchday 14","date":"2026-06-24","time":"19:00 UTC-6","team1":"South Africa","team2":"South Korea","ground":"Monterrey (Guadalupe)","group":"Group A","score":{"ft":[1,0]}},{"round":"Matchday 2","date":"2026-06-12","time":"15:00 UTC-4","team1":"Canada","team2":"Bosnia & Herzegovina","ground":"Toronto","group":"Group B","score":{"ft":[1,1]}},{"round":"Matchday 3","date":"2026-06-13","time":"12:00 UTC-7","team1":"Qatar","team2":"Switzerland","ground":"San Francisco Bay Area (Santa Clara)","group":"Group B","score":{"ft":[1,1]}},{"round":"Matchday 8","date":"2026-06-18","time":"12:00 UTC-7","team1":"Switzerland","team2":"Bosnia & Herzegovina","ground":"Los Angeles (Inglewood)","group":"Group B","score":{"ft":[4,1]}},{"round":"Matchday 8","date":"2026-06-18","time":"15:00 UTC-7","team1":"Canada","team2":"Qatar","ground":"Vancouver","group":"Group B","score":{"ft":[6,0]}},{"round":"Matchday 14","date":"2026-06-24","time":"12:00 UTC-7","team1":"Switzerland","team2":"Canada","ground":"Vancouver","group":"Group B","score":{"ft":[2,1]}},{"round":"Matchday 14","date":"2026-06-24","time":"12:00 UTC-7","team1":"Bosnia & Herzegovina","team2":"Qatar","ground":"Seattle","group":"Group B","score":{"ft":[3,1]}},{"round":"Matchday 3","date":"2026-06-13","time":"18:00 UTC-4","team1":"Brazil","team2":"Morocco","ground":"New York/New Jersey (East Rutherford)","group":"Group C","score":{"ft":[1,1]}},{"round":"Matchday 3","date":"2026-06-13","time":"21:00 UTC-4","team1":"Haiti","team2":"Scotland","ground":"Boston (Foxborough)","group":"Group C","score":{"ft":[0,1]}},{"round":"Matchday 9","date":"2026-06-19","time":"18:00 UTC-4","team1":"Scotland","team2":"Morocco","ground":"Boston (Foxborough)","group":"Group C","score":{"ft":[0,1]}},{"round":"Matchday 9","date":"2026-06-19","time":"20:30 UTC-4","team1":"Brazil","team2":"Haiti","ground":"Philadelphia","group":"Group C","score":{"ft":[3,0]}},{"round":"Matchday 14","date":"2026-06-24","time":"18:00 UTC-4","team1":"Scotland","team2":"Brazil","ground":"Miami (Miami Gardens)","group":"Group C","score":{"ft":[0,3]}},{"round":"Matchday 14","date":"2026-06-24","time":"18:00 UTC-4","team1":"Morocco","team2":"Haiti","ground":"Atlanta","group":"Group C","score":{"ft":[4,2]}},{"round":"Matchday 2","date":"2026-06-12","time":"18:00 UTC-7","team1":"USA","team2":"Paraguay","ground":"Los Angeles (Inglewood)","group":"Group D","score":{"ft":[4,1]}},{"round":"Matchday 3","date":"2026-06-13","time":"21:00 UTC-7","team1":"Australia","team2":"Turkey","ground":"Vancouver","group":"Group D","score":{"ft":[2,0]}},{"round":"Matchday 9","date":"2026-06-19","time":"12:00 UTC-7","team1":"USA","team2":"Australia","ground":"Seattle","group":"Group D","score":{"ft":[2,0]}},{"round":"Matchday 9","date":"2026-06-19","time":"20:00 UTC-7","team1":"Turkey","team2":"Paraguay","ground":"San Francisco Bay Area (Santa Clara)","group":"Group D","score":{"ft":[0,1]}},{"round":"Matchday 15","date":"2026-06-25","time":"19:00 UTC-7","team1":"Turkey","team2":"USA","ground":"Los Angeles (Inglewood)","group":"Group D","score":{"ft":[3,2]}},{"round":"Matchday 15","date":"2026-06-25","time":"19:00 UTC-7","team1":"Paraguay","team2":"Australia","ground":"San Francisco Bay Area (Santa Clara)","group":"Group D","score":{"ft":[0,0]}},{"round":"Matchday 4","date":"2026-06-14","time":"12:00 UTC-5","team1":"Germany","team2":"Curaçao","ground":"Houston","group":"Group E","score":{"ft":[7,1]}},{"round":"Matchday 4","date":"2026-06-14","time":"19:00 UTC-4","team1":"Ivory Coast","team2":"Ecuador","ground":"Philadelphia","group":"Group E","score":{"ft":[1,0]}},{"round":"Matchday 10","date":"2026-06-20","time":"16:00 UTC-4","team1":"Germany","team2":"Ivory Coast","ground":"Toronto","group":"Group E","score":{"ft":[2,1]}},{"round":"Matchday 10","date":"2026-06-20","time":"19:00 UTC-5","team1":"Ecuador","team2":"Curaçao","ground":"Kansas City","group":"Group E","score":{"ft":[0,0]}},{"round":"Matchday 15","date":"2026-06-25","time":"16:00 UTC-4","team1":"Curaçao","team2":"Ivory Coast","ground":"Philadelphia","group":"Group E","score":{"ft":[0,2]}},{"round":"Matchday 15","date":"2026-06-25","time":"16:00 UTC-4","team1":"Ecuador","team2":"Germany","ground":"New York/New Jersey (East Rutherford)","group":"Group E","score":{"ft":[2,1]}},{"round":"Matchday 4","date":"2026-06-14","time":"15:00 UTC-5","team1":"Netherlands","team2":"Japan","ground":"Dallas (Arlington)","group":"Group F","score":{"ft":[2,2]}},{"round":"Matchday 4","date":"2026-06-14","time":"20:00 UTC-6","team1":"Sweden","team2":"Tunisia","ground":"Monterrey (Guadalupe)","group":"Group F","score":{"ft":[5,1]}},{"round":"Matchday 10","date":"2026-06-20","time":"12:00 UTC-5","team1":"Netherlands","team2":"Sweden","ground":"Houston","group":"Group F","score":{"ft":[5,1]}},{"round":"Matchday 10","date":"2026-06-20","time":"22:00 UTC-6","team1":"Tunisia","team2":"Japan","ground":"Monterrey (Guadalupe)","group":"Group F","score":{"ft":[0,4]}},{"round":"Matchday 15","date":"2026-06-25","time":"18:00 UTC-5","team1":"Japan","team2":"Sweden","ground":"Dallas (Arlington)","group":"Group F","score":{"ft":[1,1]}},{"round":"Matchday 15","date":"2026-06-25","time":"18:00 UTC-5","team1":"Tunisia","team2":"Netherlands","ground":"Kansas City","group":"Group F","score":{"ft":[1,3]}},{"round":"Matchday 5","date":"2026-06-15","time":"12:00 UTC-7","team1":"Belgium","team2":"Egypt","ground":"Seattle","group":"Group G","score":{"ft":[1,1]}},{"round":"Matchday 5","date":"2026-06-15","time":"18:00 UTC-7","team1":"Iran","team2":"New Zealand","ground":"Los Angeles (Inglewood)","group":"Group G","score":{"ft":[2,2]}},{"round":"Matchday 11","date":"2026-06-21","time":"12:00 UTC-7","team1":"Belgium","team2":"Iran","ground":"Los Angeles (Inglewood)","group":"Group G","score":{"ft":[0,0]}},{"round":"Matchday 11","date":"2026-06-21","time":"18:00 UTC-7","team1":"New Zealand","team2":"Egypt","ground":"Vancouver","group":"Group G","score":{"ft":[1,3]}},{"round":"Matchday 16","date":"2026-06-26","time":"20:00 UTC-7","team1":"Egypt","team2":"Iran","ground":"Seattle","group":"Group G","score":{"ft":[1,1]}},{"round":"Matchday 16","date":"2026-06-26","time":"20:00 UTC-7","team1":"New Zealand","team2":"Belgium","ground":"Vancouver","group":"Group G","score":{"ft":[1,5]}},{"round":"Matchday 5","date":"2026-06-15","time":"12:00 UTC-4","team1":"Spain","team2":"Cape Verde","ground":"Atlanta","group":"Group H","score":{"ft":[0,0]}},{"round":"Matchday 5","date":"2026-06-15","time":"18:00 UTC-4","team1":"Saudi Arabia","team2":"Uruguay","ground":"Miami (Miami Gardens)","group":"Group H","score":{"ft":[1,1]}},{"round":"Matchday 11","date":"2026-06-21","time":"12:00 UTC-4","team1":"Spain","team2":"Saudi Arabia","ground":"Atlanta","group":"Group H","score":{"ft":[4,0]}},{"round":"Matchday 11","date":"2026-06-21","time":"18:00 UTC-4","team1":"Uruguay","team2":"Cape Verde","ground":"Miami (Miami Gardens)","group":"Group H","score":{"ft":[2,2]}},{"round":"Matchday 16","date":"2026-06-26","time":"19:00 UTC-5","team1":"Cape Verde","team2":"Saudi Arabia","ground":"Houston","group":"Group H","score":{"ft":[0,0]}},{"round":"Matchday 16","date":"2026-06-26","time":"18:00 UTC-6","team1":"Uruguay","team2":"Spain","ground":"Guadalajara (Zapopan)","group":"Group H","score":{"ft":[0,1]}},{"round":"Matchday 6","date":"2026-06-16","time":"15:00 UTC-4","team1":"France","team2":"Senegal","ground":"New York/New Jersey (East Rutherford)","group":"Group I","score":{"ft":[3,1]}},{"round":"Matchday 6","date":"2026-06-16","time":"18:00 UTC-4","team1":"Iraq","team2":"Norway","ground":"Boston (Foxborough)","group":"Group I","score":{"ft":[1,4]}},{"round":"Matchday 12","date":"2026-06-22","time":"17:00 UTC-4","team1":"France","team2":"Iraq","ground":"Philadelphia","group":"Group I","score":{"ft":[3,0]}},{"round":"Matchday 12","date":"2026-06-22","time":"20:00 UTC-4","team1":"Norway","team2":"Senegal","ground":"New York/New Jersey (East Rutherford)","group":"Group I","score":{"ft":[3,2]}},{"round":"Matchday 16","date":"2026-06-26","time":"15:00 UTC-4","team1":"Norway","team2":"France","ground":"Boston (Foxborough)","group":"Group I","score":{"ft":[1,4]}},{"round":"Matchday 16","date":"2026-06-26","time":"15:00 UTC-4","team1":"Senegal","team2":"Iraq","ground":"Toronto","group":"Group I","score":{"ft":[5,0]}},{"round":"Matchday 6","date":"2026-06-16","time":"20:00 UTC-5","team1":"Argentina","team2":"Algeria","ground":"Kansas City","group":"Group J","score":{"ft":[3,0]}},{"round":"Matchday 6","date":"2026-06-16","time":"21:00 UTC-7","team1":"Austria","team2":"Jordan","ground":"San Francisco Bay Area (Santa Clara)","group":"Group J","score":{"ft":[3,1]}},{"round":"Matchday 12","date":"2026-06-22","time":"12:00 UTC-5","team1":"Argentina","team2":"Austria","ground":"Dallas (Arlington)","group":"Group J","score":{"ft":[2,0]}},{"round":"Matchday 12","date":"2026-06-22","time":"20:00 UTC-7","team1":"Jordan","team2":"Algeria","ground":"San Francisco Bay Area (Santa Clara)","group":"Group J","score":{"ft":[1,2]}},{"round":"Matchday 17","date":"2026-06-27","time":"21:00 UTC-5","team1":"Algeria","team2":"Austria","ground":"Kansas City","group":"Group J","score":{"ft":[3,3]}},{"round":"Matchday 17","date":"2026-06-27","time":"21:00 UTC-5","team1":"Jordan","team2":"Argentina","ground":"Dallas (Arlington)","group":"Group J","score":{"ft":[1,3]}},{"round":"Matchday 7","date":"2026-06-17","time":"12:00 UTC-5","team1":"Portugal","team2":"DR Congo","ground":"Houston","group":"Group K","score":{"ft":[1,1]}},{"round":"Matchday 7","date":"2026-06-17","time":"20:00 UTC-6","team1":"Uzbekistan","team2":"Colombia","ground":"Mexico City","group":"Group K","score":{"ft":[1,3]}},{"round":"Matchday 13","date":"2026-06-23","time":"12:00 UTC-5","team1":"Portugal","team2":"Uzbekistan","ground":"Houston","group":"Group K","score":{"ft":[5,0]}},{"round":"Matchday 13","date":"2026-06-23","time":"20:00 UTC-6","team1":"Colombia","team2":"DR Congo","ground":"Guadalajara (Zapopan)","group":"Group K","score":{"ft":[1,0]}},{"round":"Matchday 17","date":"2026-06-27","time":"19:30 UTC-4","team1":"Colombia","team2":"Portugal","ground":"Miami (Miami Gardens)","group":"Group K","score":{"ft":[0,0]}},{"round":"Matchday 17","date":"2026-06-27","time":"19:30 UTC-4","team1":"DR Congo","team2":"Uzbekistan","ground":"Atlanta","group":"Group K","score":{"ft":[3,1]}},{"round":"Matchday 7","date":"2026-06-17","time":"15:00 UTC-5","team1":"England","team2":"Croatia","ground":"Dallas (Arlington)","group":"Group L","score":{"ft":[4,2]}},{"round":"Matchday 7","date":"2026-06-17","time":"19:00 UTC-4","team1":"Ghana","team2":"Panama","ground":"Toronto","group":"Group L","score":{"ft":[1,0]}},{"round":"Matchday 13","date":"2026-06-23","time":"16:00 UTC-4","team1":"England","team2":"Ghana","ground":"Boston (Foxborough)","group":"Group L","score":{"ft":[0,0]}},{"round":"Matchday 13","date":"2026-06-23","time":"19:00 UTC-4","team1":"Panama","team2":"Croatia","ground":"Toronto","group":"Group L","score":{"ft":[0,1]}},{"round":"Matchday 17","date":"2026-06-27","time":"17:00 UTC-4","team1":"Panama","team2":"England","ground":"New York/New Jersey (East Rutherford)","group":"Group L","score":{"ft":[0,2]}},{"round":"Matchday 17","date":"2026-06-27","time":"17:00 UTC-4","team1":"Croatia","team2":"Ghana","ground":"Philadelphia","group":"Group L","score":{"ft":[2,1]}},{"round":"Round of 32","date":"2026-06-28","time":"12:00 UTC-7","team1":"South Africa","team2":"Canada","ground":"Los Angeles (Inglewood)","score":{"ft":[0,1]}},{"round":"Round of 32","date":"2026-06-29","time":"16:30 UTC-4","team1":"Germany","team2":"Paraguay","ground":"Boston (Foxborough)","score":{"ft":[1,1],"p":[3,4]}},{"round":"Round of 32","date":"2026-06-29","time":"19:00 UTC-6","team1":"Netherlands","team2":"Morocco","ground":"Monterrey (Guadalupe)","score":{"ft":[1,1],"p":[2,3]}},{"round":"Round of 32","date":"2026-06-29","time":"12:00 UTC-5","team1":"Brazil","team2":"Japan","ground":"Houston","score":{"ft":[2,1]}},{"round":"Round of 32","date":"2026-06-30","time":"17:00 UTC-4","team1":"France","team2":"Sweden","ground":"New York/New Jersey (East Rutherford)","score":{"ft":[3,0]}},{"round":"Round of 32","date":"2026-06-30","time":"12:00 UTC-5","team1":"Ivory Coast","team2":"Norway","ground":"Dallas (Arlington)","score":{"ft":[1,2]}},{"round":"Round of 32","date":"2026-06-30","time":"19:00 UTC-6","team1":"Mexico","team2":"Ecuador","ground":"Mexico City","score":{"ft":[2,0]}},{"round":"Round of 32","date":"2026-07-01","time":"12:00 UTC-4","team1":"England","team2":"DR Congo","ground":"Atlanta","score":{"ft":[2,1]}},{"round":"Round of 32","date":"2026-07-01","time":"17:00 UTC-7","team1":"USA","team2":"Bosnia & Herzegovina","ground":"San Francisco Bay Area (Santa Clara)","score":{"ft":[2,0]}},{"round":"Round of 32","date":"2026-07-01","time":"13:00 UTC-7","team1":"Belgium","team2":"Senegal","ground":"Seattle","score":{"ft":[2,2]}},{"round":"Round of 32","date":"2026-07-02","time":"19:00 UTC-4","team1":"Portugal","team2":"Croatia","ground":"Toronto"},{"round":"Round of 32","date":"2026-07-02","time":"12:00 UTC-7","team1":"Spain","team2":"Austria","ground":"Los Angeles (Inglewood)"},{"round":"Round of 32","date":"2026-07-02","time":"20:00 UTC-7","team1":"Switzerland","team2":"Algeria","ground":"Vancouver"},{"round":"Round of 32","date":"2026-07-03","time":"18:00 UTC-4","team1":"Argentina","team2":"Cape Verde","ground":"Miami (Miami Gardens)"},{"round":"Round of 32","date":"2026-07-03","time":"20:30 UTC-5","team1":"Colombia","team2":"Ghana","ground":"Kansas City"},{"round":"Round of 32","date":"2026-07-03","time":"13:00 UTC-5","team1":"Australia","team2":"Egypt","ground":"Dallas (Arlington)"},{"round":"Round of 16","date":"2026-07-04","time":"17:00 UTC-4","team1":"Paraguay","team2":"France","ground":"Philadelphia"},{"round":"Round of 16","date":"2026-07-04","time":"12:00 UTC-5","team1":"Canada","team2":"Morocco","ground":"Houston"},{"round":"Round of 16","date":"2026-07-05","time":"16:00 UTC-4","team1":"Brazil","team2":"Norway","ground":"New York/New Jersey (East Rutherford)"},{"round":"Round of 16","date":"2026-07-05","time":"18:00 UTC-6","team1":"Mexico","team2":"England","ground":"Mexico City"},{"round":"Round of 16","date":"2026-07-06","time":"14:00 UTC-5","team1":"W83","team2":"W84","ground":"Dallas (Arlington)"},{"round":"Round of 16","date":"2026-07-06","time":"17:00 UTC-7","team1":"USA","team2":"Belgium","ground":"Seattle"},{"round":"Round of 16","date":"2026-07-07","time":"12:00 UTC-4","team1":"W86","team2":"W88","ground":"Atlanta"},{"round":"Round of 16","date":"2026-07-07","time":"13:00 UTC-7","team1":"W85","team2":"W87","ground":"Vancouver"},{"round":"Quarter-final","date":"2026-07-09","time":"16:00 UTC-4","team1":"W89","team2":"W90","ground":"Boston (Foxborough)"},{"round":"Quarter-final","date":"2026-07-10","time":"12:00 UTC-7","team1":"W93","team2":"W94","ground":"Los Angeles (Inglewood)"},{"round":"Quarter-final","date":"2026-07-11","time":"17:00 UTC-4","team1":"W91","team2":"W92","ground":"Miami (Miami Gardens)"},{"round":"Quarter-final","date":"2026-07-11","time":"20:00 UTC-5","team1":"W95","team2":"W96","ground":"Kansas City"},{"round":"Semi-final","date":"2026-07-14","time":"14:00 UTC-5","team1":"W97","team2":"W98","ground":"Dallas (Arlington)"},{"round":"Semi-final","date":"2026-07-15","time":"15:00 UTC-4","team1":"W99","team2":"W100","ground":"Atlanta"},{"round":"Match for third place","date":"2026-07-18","time":"17:00 UTC-4","team1":"L101","team2":"L102","ground":"Miami (Miami Gardens)"},{"round":"Final","date":"2026-07-19","time":"15:00 UTC-4","team1":"W101","team2":"W102","ground":"New York/New Jersey (East Rutherford)"}]};
+var SNAPSHOT_TAKEN = "Jul 2, 2026";
+var WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function toInstant(dateStr,timeStr){
+  var parts=timeStr.trim().split(/\s+/), hm=parts[0], off=parts[1]||"";
+  var t=hm.split(":"), h=+t[0], m=+t[1];
+  var offHours=0, mo=off.match(/UTC([+-]\d+)/); if(mo) offHours=parseInt(mo[1],10);
+  var d=dateStr.split("-"); 
+  return new Date(Date.UTC(+d[0],+d[1]-1,+d[2], h-offHours, m));
+}
+function fmt(instant,zone){
+  return new Intl.DateTimeFormat("en-US",{timeZone:zone,hour:"numeric",minute:"2-digit"}).format(instant);
+}
+function pacificDateParts(instant){
+  var p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(instant);
+  function g(t){for(var i=0;i<p.length;i++)if(p[i].type===t)return p[i].value;}
+  return g("year")+"-"+g("month")+"-"+g("day");
+}
+function todayPacific(){return pacificDateParts(new Date());}
+
+function load(){
+  var isFile = location.protocol === "file:";
+  var i=0;
+  function useData(data, live, note){
+    render((data.matches)||[]);
+    var tz=document.getElementById("tzNote");
+    var dn=document.getElementById("dataNote");
+    tz.textContent="All times Pacific (auto-converted)";
+    if(live){
+      dn.innerHTML="Live data from openfootball (public domain), fetched just now.";
+    }else{
+      dn.innerHTML=note;
+    }
+  }
+  function tryNext(){
+    if(i>=SOURCES.length){ fallback(); return; }
+    var url=SOURCES[i++];
+    fetch(url,{cache:"no-store"}).then(function(r){
+      if(!r.ok) throw new Error("HTTP "+r.status); return r.json();
+    }).then(function(data){
+      useData(data, true);
+    }).catch(function(){ tryNext(); });
+  }
+  function fallback(){
+    // Live fetch failed. Show the embedded snapshot so the page is still useful.
+    useData(SNAPSHOT, false,
+      (isFile
+        ? "<strong>Showing a saved snapshot (" + SNAPSHOT_TAKEN + ").</strong> "
+          + "Live updates are blocked because this file was opened directly from your computer. "
+          + "Publish it to the web (e.g. GitHub Pages) and open that link to get live results."
+        : "<strong>Showing a saved snapshot (" + SNAPSHOT_TAKEN + ").</strong> "
+          + "Couldn't reach the live source just now \u2014 refresh to retry."));
+  }
+  tryNext();
+}
+
+function teamSpan(name,my,other,played){
+  var won=played&&my>other; return '<span class="'+(won?'win':'')+'">'+name+'</span>';
+}
+
+function render(matches){
+  var byDate={},k;
+  for(var i=0;i<matches.length;i++){
+    var mt=matches[i]; if(!mt.date||!mt.time) continue;
+    var inst=toInstant(mt.date,mt.time), pDate=pacificDateParts(inst);
+    (byDate[pDate]||(byDate[pDate]=[])).push({mt:mt,inst:inst});
+  }
+  var dates=Object.keys(byDate).sort(), todayKey=todayPacific();
+  var root=document.getElementById("schedule"); root.innerHTML="";
+  var todayId=null, firstUpcomingId=null;
+
+  for(var di=0; di<dates.length; di++){
+    var dateKey=dates[di];
+    byDate[dateKey].sort(function(a,b){return a.inst-b.inst;});
+    var dp=dateKey.split("-"), Y=+dp[0],M=+dp[1],D=+dp[2];
+    var dObj=new Date(Y,M-1,D);
+    var isToday=dateKey===todayKey, isPast=dateKey<todayKey;
+
+    var sec=document.createElement("section");
+    sec.className="day"+(isToday?" is-today":"")+(isPast?" is-past":"");
+    sec.id="day-"+dateKey;
+    if(isToday) todayId=sec.id;
+    if(!isPast&&!firstUpcomingId) firstUpcomingId=sec.id;
+
+    var round=byDate[dateKey][0].mt.round||byDate[dateKey][0].mt.group||"";
+    sec.innerHTML='<div class="day-head"><span class="day-date">'+MO[M-1]+' '+D+'</span>'+
+      '<span class="day-weekday">'+WD[dObj.getDay()]+'</span>'+
+      (isToday?'<span class="today-pill">Today</span>':'')+
+      '<span class="day-tag">'+round+'</span></div>';
+
+    for(var mi=0; mi<byDate[dateKey].length; mi++){
+      var mt=byDate[dateKey][mi].mt, inst=byDate[dateKey][mi].inst;
+      var ft=mt.score&&mt.score.ft, played=ft&&ft.length===2;
+      var pens=mt.score&&mt.score.p;
+      var ptTime=fmt(inst,"America/Los_Angeles"), etTime=fmt(inst,"America/New_York");
+      var teamsHtml;
+      if(played){
+        teamsHtml='<span class="teams">'+teamSpan(mt.team1,ft[0],ft[1],true)+
+          ' <span class="score">'+ft[0]+'–'+ft[1]+'</span> '+teamSpan(mt.team2,ft[1],ft[0],true)+
+          (pens?'<span class="pens">'+mt.team1+' '+pens[0]+'–'+pens[1]+' '+mt.team2+' on penalties</span>':'')+'</span>';
+      }else{
+        teamsHtml='<span class="teams">'+mt.team1+'<span class="vs">vs</span>'+mt.team2+'</span>';
+      }
+      var card=document.createElement("div"); card.className="match";
+      card.innerHTML=teamsHtml+
+        '<div class="time-cell">'+(played?'<span class="final-badge">Final</span>'
+          :'<div class="time-pt">'+ptTime+'</div><div class="time-et">'+etTime+' ET</div>')+'</div>'+
+        '<div class="meta">'+(mt.ground?'<span class="venue">'+mt.ground+'</span>':'')+'</div>';
+      sec.appendChild(card);
+    }
+    root.appendChild(sec);
+  }
+
+  var btn=document.getElementById("jumpBtn");
+  var target=todayId||firstUpcomingId;
+  if(target){
+    btn.disabled=false;
+    btn.textContent=todayId?"↓ Jump to today's matches":"↓ Jump to next matches";
+    btn.addEventListener("click",function(){document.getElementById(target).scrollIntoView({behavior:"smooth",block:"start"});});
+    setTimeout(function(){document.getElementById(target).scrollIntoView({behavior:"smooth",block:"start"});},300);
+  }else{
+    btn.textContent="Tournament complete";
+  }
+}
+load();
+</script>
+</body>
+</html>
